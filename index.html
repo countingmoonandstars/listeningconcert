@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Benito's Sunset Lab - Concert Listening Adventure</title>
+    <!-- Tailwind CSS para diseño adaptable moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sunsetDark: '#120402',
+                        sunsetCard: '#1f0a06',
+                        sunsetRed: '#ff3b30',
+                        sunsetOrange: '#ff8800',
+                        sunsetYellow: '#ffcc00',
+                        palmGreen: '#10b981'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome para iconos modernos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Estilos personalizados de barra de desplazamiento y efectos de brillo */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #120402;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff8800;
+            border-radius: 4px;
+        }
+        .sunset-glow-orange {
+            box-shadow: 0 0 15px rgba(255, 136, 0, 0.4);
+        }
+        .sunset-glow-green {
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+        }
+        .sunset-text-warm {
+            text-shadow: 0 0 10px rgba(255, 59, 48, 0.8), 0 0 20px rgba(255, 136, 0, 0.5);
+        }
+        @keyframes floating {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(1.5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+        .float-animation {
+            animation: floating 4s ease-in-out infinite;
+        }
+
+        /* CURSOR PERSONALIZADO (Solo un corazón '❤️' para todo el documento y elementos interactivos) */
+        html, body, button, select, input, textarea, label, [onclick], .stage-tab-btn, .option-label, a {
+            cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' style='font-size:24px;'><text y='24'>❤️</text></svg>"), auto !important;
+        }
+    </style>
+</head>
+<body class="bg-sunsetDark text-gray-100 min-h-screen flex flex-col font-sans selection:bg-sunsetRed selection:text-white overflow-x-hidden">
+
+    <!-- Círculos de degradado de fondo del atardecer tropical -->
+    <div class="absolute top-0 left-10 w-96 h-96 bg-sunsetRed opacity-20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute top-1/4 right-10 w-80 h-80 bg-sunsetOrange opacity-15 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-1/3 left-1/3 w-[500px] h-[500px] bg-palmGreen/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <!-- Sección de Cabecera (Header) - Corregido con sticky, z-40 y fondo opaco -->
+    <header class="sticky top-0 z-40 border-b border-sunsetOrange/20 bg-sunsetDark/95 backdrop-blur-md py-4 px-6 flex justify-between items-center shadow-md">
+        <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-gradient-to-tr from-sunsetRed via-sunsetOrange to-sunsetYellow rounded-2xl flex items-center justify-center text-sunsetDark text-2xl shadow-lg shadow-sunsetOrange/30">
+                <i class="fa-solid fa-sun animate-spin" style="animation-duration: 20s"></i>
+            </div>
+            <div>
+                <h1 class="text-xl md:text-2xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-sunsetRed via-sunsetOrange to-sunsetYellow">
+                    BENITO'S SUNSET LAB
+                </h1>
+                <p class="text-xs text-palmGreen tracking-widest font-semibold uppercase">Lucas's Concert Tour</p>
+            </div>
+        </div>
+        
+        <!-- Marcador de Puntaje actual -->
+        <div class="flex items-center gap-3">
+            <div class="bg-sunsetCard border border-sunsetOrange/30 rounded-full px-4 py-1.5 flex items-center gap-2 text-xs md:text-sm shadow-md shadow-sunsetOrange/10">
+                <i class="fa-solid fa-fire-flame-curved text-sunsetYellow animate-pulse"></i>
+                <span class="text-gray-400">Score:</span>
+                <span id="score-badge" class="font-bold text-sunsetYellow">0 / 500</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal de la App (Aislado en z-10) -->
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-4xl relative z-10">
+        
+        <!-- Navegador de Etapas (Tabs) -->
+        <div class="grid grid-cols-3 gap-2 p-2 bg-sunsetCard/80 backdrop-blur border border-sunsetOrange/20 rounded-2xl mb-8">
+            <button id="tab-stage1" onclick="switchStage(1)" class="stage-tab-btn py-3 px-1 md:px-4 rounded-xl flex flex-col md:flex-row items-center justify-center gap-2 transition-all duration-300 font-bold text-xs uppercase bg-gradient-to-r from-sunsetRed to-sunsetOrange text-white shadow-lg shadow-sunsetRed/30">
+                <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs">1</span>
+                <span>Pre-Listening</span>
+            </button>
+            <button id="tab-stage2" onclick="switchStage(2)" class="stage-tab-btn py-3 px-1 md:px-4 rounded-xl flex flex-col md:flex-row items-center justify-center gap-2 transition-all duration-300 font-bold text-xs uppercase text-gray-400 hover:text-white hover:bg-white/5">
+                <span class="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-xs">2</span>
+                <span>While-Listening</span>
+            </button>
+            <button id="tab-stage3" onclick="switchStage(3)" class="stage-tab-btn py-3 px-1 md:px-4 rounded-xl flex flex-col md:flex-row items-center justify-center gap-2 transition-all duration-300 font-bold text-xs uppercase text-gray-400 hover:text-white hover:bg-white/5">
+                <span class="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-xs">3</span>
+                <span>Post-Listening</span>
+            </button>
+        </div>
+
+        <!-- Notificación Toast Personalizada (Aislada en z-50 para estar por encima de todo) -->
+        <div id="toast" class="fixed top-24 right-6 z-50 transform translate-x-80 opacity-0 transition-all duration-300 bg-sunsetCard border-l-4 border-sunsetOrange text-white px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3 max-w-sm">
+            <div id="toast-icon" class="text-sunsetOrange text-xl"><i class="fa-solid fa-circle-info"></i></div>
+            <div id="toast-text" class="text-sm font-medium">Warm Welcome! Let's get started.</div>
+        </div>
+
+        <!-- ===================================== -->
+        <!-- STAGE 1: PRE-LISTENING (BRAINSTORM) -->
+        <!-- ===================================== -->
+        <section id="stage1-view" class="stage-view active-view space-y-6">
+            <div class="bg-sunsetCard/95 border border-sunsetOrange/20 rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-sunsetRed/10 rounded-bl-full pointer-events-none"></div>
+                
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="bg-sunsetRed/20 text-sunsetRed border border-sunsetRed/40 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Warm Up</span>
+                    <h2 class="text-2xl font-black text-white tracking-wide flex items-center gap-2">
+                        <i class="fa-solid fa-comments text-sunsetOrange"></i> Past Experiences Brainstorm
+                    </h2>
+                </div>
+                
+                <p class="text-gray-300 text-sm md:text-base leading-relaxed mb-6">
+                    Before tuning into the conversation of Lucas's crazy concert experience, let's unlock your VIP ticket! 
+                    Reflect on your own memories or ideas about music festivals and fill out your answers below to activate your custom badge.
+                </p>
+
+                <!-- Preguntas de Brainstorm -->
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-bold text-sunsetRed uppercase tracking-wider mb-2">
+                            <span class="inline-flex w-6 h-6 bg-sunsetRed/15 rounded-full items-center justify-center text-xs mr-2 text-white">Q1</span>
+                            Have you ever attended a concert?
+                        </label>
+                        <input id="pre-q1" type="text" placeholder="e.g., Yes! I saw my favorite artist perform last year in Madrid!" 
+                            class="w-full bg-sunsetDark/60 border border-sunsetRed/30 focus:border-sunsetRed rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none transition-all duration-200">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-sunsetOrange uppercase tracking-wider mb-2">
+                            <span class="inline-flex w-6 h-6 bg-sunsetOrange/15 rounded-full items-center justify-center text-xs mr-2 text-white">Q2</span>
+                            What did you do there?
+                        </label>
+                        <input id="pre-q2" type="text" placeholder="e.g., We sang along out loud, danced with friends, and recorded videos..." 
+                            class="w-full bg-sunsetDark/60 border border-sunsetOrange/30 focus:border-sunsetOrange rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none transition-all duration-200">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-sunsetYellow uppercase tracking-wider mb-2">
+                            <span class="inline-flex w-6 h-6 bg-sunsetYellow/15 rounded-full items-center justify-center text-xs mr-2 text-sunsetDark">Q3</span>
+                            What activities did people do at the concert?
+                        </label>
+                        <input id="pre-q3" type="text" placeholder="e.g., People bought glowsticks, bought food, took photos, and jumped in the crowd!" 
+                            class="w-full bg-sunsetDark/60 border border-sunsetYellow/30 focus:border-sunsetYellow rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none transition-all duration-200">
+                    </div>
+                </div>
+
+                <!-- Personalización del Pase VIP -->
+                <div class="mt-8 pt-8 border-t border-white/5">
+                    <h3 class="text-md font-extrabold text-white mb-4 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-id-card text-sunsetOrange"></i> Customize Your VIP Festival Pass
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Your Name / Nickname</label>
+                            <input id="vip-name" type="text" value="La Baby" placeholder="Your name" 
+                                class="w-full bg-sunsetDark/60 border border-sunsetOrange/20 rounded-xl px-4 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:border-sunsetOrange transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-400 mb-1">Select Custom Sticker Badge</label>
+                            <div class="flex gap-2">
+                                <button onclick="selectVipIcon('🕶️')" class="vip-icon-btn flex-1 py-2 bg-sunsetDark/80 hover:bg-white/5 border border-white/10 rounded-xl text-lg transition-all active-icon-choice border-sunsetOrange bg-sunsetOrange/10">🕶️</button>
+                                <button onclick="selectVipIcon('🌴')" class="vip-icon-btn flex-1 py-2 bg-sunsetDark/80 hover:bg-white/5 border border-white/10 rounded-xl text-lg transition-all">🌴</button>
+                                <button onclick="selectVipIcon('🔥')" class="vip-icon-btn flex-1 py-2 bg-sunsetDark/80 hover:bg-white/5 border border-white/10 rounded-xl text-lg transition-all">🔥</button>
+                                <button onclick="selectVipIcon('❤️')" class="vip-icon-btn flex-1 py-2 bg-sunsetDark/80 hover:bg-white/5 border border-white/10 rounded-xl text-lg transition-all">❤️</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex justify-center">
+                        <button onclick="generateVipTicket()" class="relative group bg-gradient-to-r from-sunsetRed via-sunsetOrange to-sunsetYellow p-[2px] rounded-xl font-bold text-sm tracking-widest text-center uppercase cursor-pointer transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg shadow-sunsetOrange/20">
+                            <span class="block bg-sunsetCard hover:bg-transparent text-white py-3.5 px-8 rounded-[10px] transition-all duration-300">
+                                <i class="fa-solid fa-ticket-simple mr-2 text-sunsetYellow"></i> Create Sunset VIP Pass
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vista del boleto VIP generado con degradado cálido y verde -->
+            <div id="ticket-display-container" class="hidden transition-all duration-500 transform scale-95 opacity-0">
+                <div class="relative overflow-hidden bg-gradient-to-r from-sunsetRed/20 via-sunsetOrange/20 to-palmGreen/20 border border-palmGreen/30 rounded-3xl p-6 shadow-2xl">
+                    <div class="absolute -right-12 -bottom-12 w-48 h-48 bg-palmGreen/5 rounded-full blur-2xl"></div>
+                    
+                    <div class="flex flex-col md:flex-row items-stretch justify-between gap-6 border-2 border-dashed border-sunsetOrange/30 bg-sunsetCard p-6 rounded-2xl relative">
+                        <!-- Detalles del espectador -->
+                        <div class="flex-grow space-y-4">
+                            <div class="flex justify-between items-start">
+                                <div class="bg-palmGreen/10 border border-palmGreen/30 text-palmGreen text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wider">
+                                    General Access Activated
+                                </div>
+                                <span class="text-xs text-gray-500 font-mono tracking-wider">TICKET #VERANO-BENITO</span>
+                            </div>
+
+                            <div class="space-y-1">
+                                <h4 class="text-xs text-sunsetRed font-bold tracking-widest uppercase">CONCERT SPECTATOR</h4>
+                                <h3 id="ticket-holder" class="text-3xl font-black text-white italic tracking-wider">LA BABY</h3>
+                            </div>
+
+                            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 pt-4 border-t border-white/5">
+                                <div>
+                                    <span class="block text-[10px] text-gray-500 uppercase font-semibold">Location</span>
+                                    <span class="text-xs font-bold text-gray-200">Estadio Metropolitano</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[10px] text-gray-500 uppercase font-semibold">Artist Theme</span>
+                                    <span class="text-xs font-bold text-sunsetOrange">Un Verano Sin Ti 🌴</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[10px] text-gray-500 uppercase font-semibold">Status</span>
+                                    <span class="text-xs font-bold text-emerald-400 flex items-center gap-1">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Ready to Listen
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Línea divisora del boleto -->
+                        <div class="hidden md:block w-[2px] bg-dashed border-r border-dashed border-sunsetOrange/30 h-full self-stretch"></div>
+
+                        <!-- Sello de verificación lateral -->
+                        <div class="flex flex-col justify-between items-center text-center px-4 md:w-1/4">
+                            <div id="ticket-badge-icon" class="text-5xl my-auto select-none float-animation">
+                                🕶️
+                            </div>
+                            <button onclick="switchStage(2)" class="w-full mt-4 md:mt-0 bg-palmGreen hover:bg-emerald-400 text-sunsetDark font-bold py-2.5 px-4 rounded-xl text-xs uppercase tracking-widest shadow-lg shadow-palmGreen/30 transition-all">
+                                Go to Listen <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================== -->
+        <!-- STAGE 2: WHILE-LISTENING (COMPREHENSION) -->
+        <!-- ===================================== -->
+        <section id="stage2-view" class="stage-view hidden space-y-6">
+            
+            <!-- Tarjeta controladora de audio inteligente y rápida -->
+            <div class="bg-sunsetCard border border-sunsetOrange/20 rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden">
+                <div class="absolute -right-20 -top-20 w-48 h-48 bg-sunsetRed/5 rounded-full blur-2xl"></div>
+                
+                <div class="flex flex-col md:flex-row items-center gap-6">
+                    <div class="relative flex-shrink-0 w-24 h-24 bg-gradient-to-tr from-sunsetRed via-sunsetOrange to-sunsetYellow rounded-full flex items-center justify-center shadow-lg shadow-sunsetOrange/30">
+                        <div class="absolute inset-2 bg-sunsetDark rounded-full flex items-center justify-center overflow-hidden">
+                            <span class="text-3xl animate-spin" style="animation-duration: 8s" id="vinyl-icon">🌴</span>
+                        </div>
+                        <div class="w-4 h-4 bg-sunsetRed rounded-full border border-white"></div>
+                    </div>
+
+                    <div class="flex-grow text-center md:text-left space-y-3 w-full">
+                        <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                            <span class="bg-sunsetRed/15 text-sunsetRed border border-sunsetRed/30 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Stage 2</span>
+                            <span class="bg-palmGreen/15 text-palmGreen border border-palmGreen/30 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider animate-pulse" id="audio-status-badge">
+                                <i class="fa-solid fa-circle-notch animate-spin mr-1"></i> Loading Audio Track...
+                            </span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">Lucas & Mia's Concert Conversation</h3>
+                        <p class="text-gray-400 text-xs md:text-sm font-medium">Listen closely to the dialogue below and answer the 5 comprehension questions to test your listening skills!</p>
+                        
+                        <!-- Reproductor de audio unificado con preload="auto" para descarga inmediata -->
+                        <div class="bg-sunsetDark/60 p-4 rounded-xl border border-white/5 space-y-2">
+                            <audio id="main-audio" class="w-full accent-sunsetRed h-10" preload="auto" controls>
+                                <source src="index audio.mp3" type="audio/mpeg">
+                                Your browser doesn't support local audio playback.
+                            </audio>
+                            <div class="flex justify-between items-center text-[10px] text-gray-500 mt-1 px-1">
+                                <span id="current-track-label">Track: Lucas & Mia's Concert Experience</span>
+                                <span class="text-palmGreen" id="audio-feedback-text"><i class="fa-solid fa-wave-square animate-pulse"></i> Initializing player...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cuestionario de Preguntas de Opción Múltiple (Sin palomitas previas) -->
+            <div class="space-y-6">
+                <!-- Question 1 -->
+                <div id="q-card-0" class="quiz-card bg-sunsetCard border border-white/5 hover:border-sunsetOrange/20 rounded-2xl p-6 transition-all duration-300">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-xs font-bold text-sunsetRed tracking-widest uppercase">Question 1 — Gist (Overall Purpose)</span>
+                        <span id="feedback-badge-0" class="hidden text-xs font-bold px-3 py-1 rounded-full"></span>
+                    </div>
+                    <h3 class="text-md md:text-lg font-bold text-white mb-4">What is the main purpose of the conversation?</h3>
+                    <div class="space-y-3">
+                        <label class="option-label flex items-center gap-3 p-3.5 bg-sunsetDark/40 border border-white/5 hover:border-sunsetRed/20 rounded-xl cursor-pointer transition-all">
+                            <input type="radio" name="question-0" value="A" class="accent-sunsetRed scale-110">
+                            <span class="text-sm text-gray-300">A. To compare different music festivals.</span>
+                        </label>
+                        <label class="option-label flex items-center gap-3 p-3.5 bg-sunsetDark/40 border border-white/5 hover:border-sunsetRed/20 rounded-xl cursor-pointer transition-all">
+                            <input type="radio" name="question-0" value="B" class="accent-sunsetRed scale-110">
+                            <span class="text-sm text-gray-300">B. To describe Lucas's experience at a concert.</span>
+                        </label>
+                        <label class="option-label flex items-center gap-3 p-3.5 bg-sunsetDark/40 border border-sunsetRed/20 rounded-xl cursor-pointer transition-all">
+                            <input type="radio" name="question-0" value="C" class="accent-sunsetRed scale-110">
+                            <span class="text-sm text-gray-300">C. To explain how to buy concert tickets.</span>
+                        </label>
+                        <label class="option-label flex items-center gap-3 p-3.5 bg-sunsetDark/40 border border-sunsetRed/20 rounded-xl cursor-pointer transition-all">
+                            <input type="radio" name="question-0" value="D" class="accent-sunsetRed scale-110">
+                            <span class="text-sm text-gray-300">D. To convince Mia to attend the next concert.</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div id="q-card-1" class="quiz-card bg-sunsetCard border border-white/5 hover:border-sunsetOrange/20 rounded-2xl p-6 transition-all duration-300">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-xs font-bold text-sunsetRed tracking-widest uppercase">Question 2 — Gist (Macro Structure)</span>
+                        <span id="feedback-badge-1" class="hidden text-xs font-bold px-3 py-1 rounded-full"></span>
+                    </div>
+                    <h3 class="text-md md:text-lg font-bold text-white mb-4">How is the conversation mainly organized?</h3>
+                    <div class="space-y-3">
+                        <label class="option-label flex items-center gap-3 p-3.5 bg-sunsetDark/40 border border-white/5 hover:border-sunsetRed/20 rounded-xl cursor-pointer transition-all">
+                            <input type="radio" name="question-1" value="A" class="accent-sunsetRed scale-110">
+                            <span class="text-sm text-gray-300">A. By comparing two different concerts.</span>
+                        </label>
+                        <label class="option-label flex items-center gap-3 p-3.5 bg-sunsetDark/40 border border-white/5 hover:border-sunsetRed/20 rounded-xl cursor-pointer transition-all">
+                            <input type="radio" name="question-1" value="B" class="accent-sunsetRed scale-110">
+                            <span class="text-sm text-gray-300">B. By describing the events before, during, and after the concert.</span>
+                        </label>
+                        <label class="option-label flex items-center gap-3 p-3.5 bg-sunsetDark/40 border border-sunsetRed/20 rounded-xl cursor-pointer transition-all">
+                            <input type="radio" name="question-1" value="C" class="accent-sunsetRed scale-110">
+                            <span class="text-sm text-gray-300">C. By explaining why Bad Bunny is popular.</span>
+                        </label>
+                        <label class="option-label flex items-center gap-3 p-3.5 bg-sunsetDark/40 border border-sunsetRed/20 rounded-xl cursor-pointer transition-all">
+                            <input type="radio" name="question-1" value="D" class="accent-sunsetRed scale-110">
+                            <span class="text-sm text-gray-300">D. By discussing different music genres.</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div id="q-card-2" class="quiz-card bg-sunsetCard border border-white/5 hover:border-sunsetOrange/20 rounded-2xl p-6 transition-all duration-300">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-xs font-bold text-sunsetRed tracking-widest uppercase">Question 3 — Specific Details</span>
+                        <span id="feedback-badge-2" class="hidden text-xs font-bold px-3 py-1 rounded-full"></span>
+                    </div>
+                    <h3 class="text-md md:text-lg font-bold text-white mb-4">Why did Lucas and his friends arrive at the stadium early?</h3>
+                    <div class="space-y-3">
+                        <label class="option-label flex items-center gap-3 p-3.5 bg-sunsetDark/40 border border-white/5 hover:border-sunsetRed/20 rounded-xl cursor-pointer transition-all">
+                            <input type="radio" name="question-2" value="A" class="accent-sunsetRed scale-110">
+                            <span class="text-sm text-gray-300">A. They wanted to meet Bad Bunny.</span>
+                        </label>
+                        <label class="option-label flex items-center gap-3 p-3.5 bg-sunsetDark/40 border border-white/5 hover:border-sunsetRed/20 rounded-xl cursor-pointer transition-all">
+                            <input type="radio" name="question-2" value="B" class="accent-sunsetRed scale-110">
+                            <span class="text-sm text-gray-300">B. They wanted to buy food before the concert.</span>
+                        </label>
+                        <label class="option-label flex items-center gap-3 p-3.5 bg-sunsetDark/40 border border-sunsetRed/20 rounded-xl cursor-pointer transition-all">
+                            <input type="radio" name="question-2" value="C" class="accent-sunsetRed scale-110">
+                            <span class="text-sm text-gray-300">C. They wanted to get good seats.</span>
+                        </label>
+                        <label class="option-label flex items-center gap-3 p-3.5 bg-sunsetDark/40 border border-sunsetRed/20 rounded-xl cursor-pointer transition-all">
+                            <input type="radio" name="question-2" value="D" class="accent-sunsetRed scale-110">
+                            <span class="text-sm text-gray-300">D. They wanted to avoid traffic.</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div id="q-card-3" class="quiz-card bg-sunsetCard border border-white/5 hover:border-sunsetOrange/20 rounded-2xl p-6 transition-all duration-300">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-xs font-bold text-sunsetRed tracking-widest uppercase">Question 4 — Reasoning (Between the lines)</span>
+                        <span id="feedback-badge-3" class="hidden text-xs font-bold px-3 py-1 rounded-full"></span>
+                    </div>
+                    <h3 class="text-md md:text-lg font-bold text-white mb-4">What can be inferred about Lucas's feelings after the concert?</h3>
+                    <div class="space-y-3">
+                        <label class="option-label flex items-center gap-3 p-3.5 bg-sunsetDark/40 border border-white/5 hover:border-sunsetRed/20 rounded-xl cursor-pointer transition-all">
+                            <input type="radio" name="question-3" value="A" class="accent-sunsetRed scale-110">
+                            <span class="text-sm text-gray-300">A. He regretted spending so much time waiting.</span>
+                        </label>
+                        <label class="option-label flex items-center gap-3 p-3.5 bg-sunsetDark/40 border border-white/5 hover:border-sunsetRed/20 rounded-xl cursor-pointer transition-all">
+                            <input type="radio" name="question-3" value="B" class="accent-sunsetRed scale-110">
+                            <span class="text-sm text-gray-300">B. He thought the concert was disappointing.</span>
+                        </label>
+                        <label class="option-label flex items-center gap-3 p-3.5 bg-sunsetDark/40 border border-sunsetRed/20 rounded-xl cursor-pointer transition-all">
+                            <input type="radio" name="question-3" value="C" class="accent-sunsetRed scale-110">
+                            <span class="text-sm text-gray-300">C. He felt the experience was worth staying out late.</span>
+                        </label>
+                        <label class="option-label flex items-center gap-3 p-3.5 bg-sunsetDark/40 border border-sunsetRed/20 rounded-xl cursor-pointer transition-all">
+                            <input type="radio" name="question-3" value="D" class="accent-sunsetRed scale-110">
+                            <span class="text-sm text-gray-300">D. He preferred the older songs to the new ones.</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 5 -->
+                <div id="q-card-4" class="quiz-card bg-sunsetCard border border-white/5 hover:border-sunsetOrange/20 rounded-2xl p-6 transition-all duration-300">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-xs font-bold text-sunsetRed tracking-widest uppercase">Question 5 — Speaker's Attitude</span>
+                        <span id="feedback-badge-4" class="hidden text-xs font-bold px-3 py-1 rounded-full"></span>
+                    </div>
+                    <h3 class="text-md md:text-lg font-bold text-white mb-4">How does Lucas feel about attending concerts in the future?</h3>
+                    <div class="space-y-3">
+                        <label class="option-label flex items-center gap-3 p-3.5 bg-sunsetDark/40 border border-white/5 hover:border-sunsetRed/20 rounded-xl cursor-pointer transition-all">
+                            <input type="radio" name="question-4" value="A" class="accent-sunsetRed scale-110">
+                            <span class="text-sm text-gray-300">A. He is not interested in going again.</span>
+                        </label>
+                        <label class="option-label flex items-center gap-3 p-3.5 bg-sunsetDark/40 border border-white/5 hover:border-sunsetRed/20 rounded-xl cursor-pointer transition-all">
+                            <input type="radio" name="question-4" value="B" class="accent-sunsetRed scale-110">
+                            <span class="text-sm text-gray-300">B. He hopes to attend another concert soon.</span>
+                        </label>
+                        <label class="option-label flex items-center gap-3 p-3.5 bg-sunsetDark/40 border border-white/5 hover:border-sunsetRed/20 rounded-xl cursor-pointer transition-all">
+                            <input type="radio" name="question-4" value="C" class="accent-sunsetRed scale-110">
+                            <span class="text-sm text-gray-300">C. He only wants to attend concerts with his friends.</span>
+                        </label>
+                        <label class="option-label flex items-center gap-3 p-3.5 bg-sunsetDark/40 border border-sunsetRed/20 rounded-xl cursor-pointer transition-all">
+                            <input type="radio" name="question-4" value="D" class="accent-sunsetRed scale-110">
+                            <span class="text-sm text-gray-300">D. He thinks concerts are too crowded.</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón de Envío de Respuestas -->
+            <div class="flex flex-col items-center justify-center p-6 bg-sunsetCard rounded-3xl border border-sunsetOrange/10">
+                <button onclick="checkAnswers()" class="bg-gradient-to-r from-sunsetRed via-sunsetOrange to-sunsetYellow text-white font-extrabold px-10 py-4 rounded-xl text-sm uppercase tracking-widest shadow-xl shadow-sunsetRed/20 hover:scale-105 active:scale-95 transition-all">
+                    Submit Answers <i class="fa-solid fa-square-poll-vertical ml-2"></i>
+                </button>
+                <div id="check-alert" class="hidden text-xs font-semibold text-center mt-3 text-sunsetRed"></div>
+            </div>
+
+        </section>
+
+        <!-- ===================================== -->
+        <!-- STAGE 3: POST-LISTENING (CREATIVE ENDING) -->
+        <!-- ===================================== -->
+        <section id="stage3-view" class="stage-view hidden space-y-6">
+            <div class="bg-sunsetCard/95 border border-sunsetOrange/20 rounded-3xl p-6 md:p-8 shadow-2xl relative">
+                <div class="absolute -left-12 -top-12 w-32 h-32 bg-sunsetOrange/10 rounded-full blur-2xl pointer-events-none"></div>
+
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="bg-sunsetOrange/20 text-sunsetOrange border border-sunsetOrange/40 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Creative Task</span>
+                    <h2 class="text-2xl font-black text-white tracking-wide">A Different Ending</h2>
+                </div>
+
+                <p class="text-gray-300 text-sm md:text-base leading-relaxed mb-6">
+                    What happened to Lucas and his friends after the concert? Imagine that Lucas's concert adventure continued in an unexpected way after he arrived home! 
+                </p>
+
+                <!-- Caja de herramientas gramatical con contador de verbos en pasado -->
+                <div class="bg-sunsetDark/60 border border-sunsetRed/20 rounded-2xl p-5 mb-6">
+                    <h3 class="text-xs font-extrabold text-sunsetRed uppercase tracking-widest mb-3 flex items-center justify-between">
+                        <span><i class="fa-solid fa-wand-magic-sparkles mr-1 text-sunsetYellow"></i> Special Grammar Mission</span>
+                        <span class="text-palmGreen font-bold">Target: 7+ Past Tense Verbs</span>
+                    </h3>
+                    <p class="text-xs text-gray-400 mb-4 leading-relaxed">
+                        To claim your final stage album cover badge, write your story continuation using <strong class="text-white">at least 7 verbs in the past tense</strong> (regular or irregular). 
+                        Our system will automatically scan your text and count them!
+                    </p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <div class="bg-sunsetCard p-2 rounded-lg text-center border border-white/5">
+                            <span class="block text-[10px] text-gray-500 uppercase">Regulars (e.g.)</span>
+                            <span class="text-xs font-semibold text-palmGreen">danced, arrived, enjoyed</span>
+                        </div>
+                        <div class="bg-sunsetCard p-2 rounded-lg text-center border border-white/5">
+                            <span class="block text-[10px] text-gray-500 uppercase">Irregulars (e.g.)</span>
+                            <span class="text-xs font-semibold text-palmGreen">sang, saw, went, met</span>
+                        </div>
+                        <div class="bg-sunsetCard p-2 rounded-lg text-center border border-white/5">
+                            <span class="block text-[10px] text-gray-500 uppercase">Verbs Found</span>
+                            <span id="detected-count-badge" class="text-sm font-black text-sunsetYellow">0 / 7</span>
+                        </div>
+                        <div class="bg-sunsetCard p-2 rounded-lg text-center border border-white/5">
+                            <span class="block text-[10px] text-gray-500 uppercase">Word Count</span>
+                            <span id="word-count-badge" class="text-sm font-black text-sunsetRed">0 words</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Entrada de Texto de la historia -->
+                <div class="relative">
+                    <textarea id="story-input" rows="8" placeholder="Start typing Lucas's different ending here... Use past-tense verbs like 'decided', 'saw', 'met', 'bought', 'sang' to tell your fantastic story!" 
+                        class="w-full bg-sunsetDark/40 border border-sunsetOrange/30 focus:border-palmGreen rounded-2xl p-5 text-white placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-palmGreen transition-all duration-300 resize-none leading-relaxed"></textarea>
+                    
+                    <div class="absolute bottom-4 right-4 flex items-center gap-2">
+                        <!-- Punto de pulso del escáner en tiempo real -->
+                        <span class="flex h-2.5 w-2.5 relative">
+                            <span id="scan-pulse" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-palmGreen opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-palmGreen"></span>
+                        </span>
+                        <span class="text-[10px] text-gray-500 font-mono tracking-widest uppercase">Grammar Scan Active</span>
+                    </div>
+                </div>
+
+                <!-- Etiquetas de verbos en pasado detectados -->
+                <div id="detected-verbs-list-container" class="mt-4 p-4 bg-sunsetDark/40 rounded-xl border border-white/5 hidden">
+                    <span class="text-[10px] font-bold text-gray-400 uppercase block mb-2">Detected Past Verbs:</span>
+                    <div id="detected-verbs-tags" class="flex flex-wrap gap-2">
+                        <!-- Etiquetas insertadas dinámicamente -->
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-center">
+                    <button id="finish-story-btn" onclick="submitFinalStory()" class="bg-gradient-to-r from-sunsetRed via-sunsetOrange to-sunsetYellow text-sunsetDark font-black px-12 py-4 rounded-xl text-sm uppercase tracking-widest hover:scale-105 active:scale-95 shadow-xl shadow-sunsetOrange/10 transition-all text-white">
+                        Finish & Release Track <i class="fa-solid fa-compact-disc ml-2 animate-spin" style="animation-duration: 4s"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pantalla final de éxito -->
+            <div id="success-screen" class="hidden transition-all duration-500 transform scale-95 opacity-0 bg-gradient-to-br from-sunsetCard via-sunsetDark to-sunsetCard border-2 border-palmGreen/30 rounded-3xl p-8 shadow-2xl relative overflow-hidden text-center space-y-6">
+                <!-- Capa para partículas sutiles de éxito -->
+                <div class="absolute inset-0 pointer-events-none" id="party-canvas-overlay"></div>
+
+                <div class="w-20 h-20 bg-sunsetRed/15 border border-sunsetRed text-sunsetRed rounded-full flex items-center justify-center text-4xl mx-auto shadow-lg shadow-sunsetRed/20 animate-bounce">
+                    🕶️
+                </div>
+
+                <div class="space-y-2">
+                    <span class="bg-palmGreen/10 text-palmGreen border border-palmGreen/30 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest">ALBUM RELEASED</span>
+                    <h2 class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-sunsetRed via-sunsetOrange to-sunsetYellow">CONGRATULATIONS!</h2>
+                    <p class="text-gray-300 text-sm max-w-md mx-auto">
+                        You've unlocked Benito's Certificate of Listening Mastery! You completed the brainstorm, answered all questions, and wrote a magnificent ending using proper grammar.
+                    </p>
+                </div>
+
+                <div class="bg-sunsetDark/80 border border-white/5 rounded-2xl p-6 max-w-sm mx-auto space-y-4">
+                    <div class="flex justify-between text-xs text-gray-400 border-b border-white/5 pb-2">
+                        <span>LUCAS TOUR PASS STATUS</span>
+                        <span class="text-palmGreen font-mono">COMPLETE ✅</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm font-bold text-gray-300">Final Trivia Score</span>
+                        <span id="final-score-text" class="text-xl font-black text-sunsetYellow">0 / 500</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm font-bold text-gray-300">Concert Ending Badge</span>
+                        <span id="final-badge-text" class="text-xs bg-sunsetRed/20 text-sunsetRed border border-sunsetRed/30 px-3 py-1 rounded-full font-bold uppercase">SUNSET WRITER 👑</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm font-bold text-gray-300">Target Verbs Used</span>
+                        <span id="final-verbs-count" class="text-sm font-bold text-palmGreen">0 Verbs</span>
+                    </div>
+                </div>
+
+                <div class="flex justify-center gap-4">
+                    <button onclick="resetApp()" class="bg-sunsetDark border border-white/10 hover:bg-white/5 text-gray-400 hover:text-white font-bold py-2.5 px-6 rounded-xl text-xs uppercase tracking-widest transition-all">
+                        <i class="fa-solid fa-rotate mr-1"></i> Restart Lab
+                    </button>
+                    <button onclick="sharePass()" class="bg-palmGreen hover:bg-emerald-400 text-sunsetDark font-black py-2.5 px-6 rounded-xl text-xs uppercase tracking-widest shadow-lg shadow-palmGreen/20 transition-all">
+                        <i class="fa-solid fa-cloud-arrow-down mr-1"></i> Copy Tour Report
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pie de página (Footer) -->
+    <footer class="mt-auto border-t border-white/5 py-6 text-center text-xs text-gray-600 relative z-10">
+        <div class="container mx-auto px-4 space-y-1">
+            <p>Designed for Spanish-speaking ESL/EFL students with love & sunset warmth 🌴🕶️</p>
+            <p>&copy; 2026 Benito's Listening Academy. Keep learning and dancing!</p>
+        </div>
+    </footer>
+
+    <!-- Script del sistema inteligente con cargador ultrarrápido -->
+    <script>
+        // Diccionario optimizado de verbos regulares e irregulares en pasado (Comentarios explicativos en español)
+        const PAST_VERBS_DB = new Set([
+            // Irregulares
+            "was", "were", "went", "saw", "sang", "had", "met", "bought", "took", "drank", "ate", "drove", 
+            "ran", "gave", "spoke", "thought", "found", "came", "got", "felt", "heard", "read", "wrote", 
+            "slept", "made", "said", "left", "became", "brought", "built", "chose", "did", "fell", "forgot", 
+            "kept", "knew", "lost", "paid", "put", "sent", "sat", "stood", "swam", "told", "understood", "won",
+            // Regulares
+            "arrived", "danced", "enjoyed", "played", "cheered", "wanted", "stayed", "talked", "shared", 
+            "walked", "started", "jumped", "listened", "loved", "liked", "shouted", "filmed", "recorded",
+            "looked", "called", "screamed", "preferred", "decided", "continued", "expected", "imagined", 
+            "interacted", "discussed", "attended", "passed", "asked", "opened", "closed", "helped", "learned",
+            "tried", "cried", "planned", "stopped", "begged"
+        ]);
+
+        let currentStage = 1;
+        let score = 0;
+        let selectedVipIconValue = "🕶️";
+        let isTicketGenerated = false;
+        let finalVerbsDetected = [];
+
+        // Sintetizador Web Audio API local para efectos de sonido de retroalimentación inmediatos
+        let audioCtx = null;
+        function playSynthesizedSound(type) {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // Nota Do5
+                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // Nota Mi5
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.4);
+                } else if (type === 'incorrect') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150, audioCtx.currentTime); 
+                    osc.frequency.setValueAtTime(100, audioCtx.currentTime + 0.15); 
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.35);
+                } else if (type === 'unlock') {
+                    osc.type = 'triangle';
+                    const scale = [261.63, 329.63, 392.00, 523.25]; // Escala alegre C4, E4, G4, C5
+                    scale.forEach((freq, idx) => {
+                        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.08);
+                    });
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.4);
+                }
+            } catch (e) {
+                console.log("Audio synthesis error:", e);
+            }
+        }
+
+        // Mostrar notificación flotante toast en pantalla
+        function showNotification(text, iconClass = "fa-solid fa-circle-info") {
+            const toast = document.getElementById("toast");
+            const toastText = document.getElementById("toast-text");
+            const toastIcon = document.getElementById("toast-icon");
+
+            toastText.textContent = text;
+            toastIcon.innerHTML = `<i class="${iconClass}"></i>`;
+
+            toast.classList.remove("translate-x-80", "opacity-0");
+            toast.classList.add("translate-x-0", "opacity-100");
+
+            setTimeout(() => {
+                toast.classList.add("translate-x-80", "opacity-0");
+                toast.classList.remove("translate-x-0", "opacity-100");
+            }, 3500);
+        }
+
+        // Cambiar entre etapas con validaciones
+        function switchStage(stageNum) {
+            if (stageNum === 2 && !isTicketGenerated) {
+                showNotification("Please unlock your VIP pass on Stage 1 first!", "fa-solid fa-lock text-sunsetRed");
+                return;
+            }
+            if (stageNum === 3 && score < 100) {
+                showNotification("Answer the Listening Quiz on Stage 2 to proceed!", "fa-solid fa-lock text-sunsetOrange");
+                return;
+            }
+
+            currentStage = stageNum;
+
+            document.querySelectorAll(".stage-tab-btn").forEach((btn, idx) => {
+                const step = idx + 1;
+                btn.className = "stage-tab-btn py-3 px-1 md:px-4 rounded-xl flex flex-col md:flex-row items-center justify-center gap-2 transition-all duration-300 font-bold text-xs uppercase";
+                
+                const numSpan = btn.querySelector("span:first-child");
+                if (step === stageNum) {
+                    btn.classList.add("bg-gradient-to-r", "from-sunsetRed", "to-sunsetOrange", "text-white", "shadow-lg", "shadow-sunsetRed/30");
+                    numSpan.className = "w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs";
+                } else {
+                    btn.classList.add("text-gray-400", "hover:text-white", "hover:bg-white/5");
+                    numSpan.className = "w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-xs";
+                }
+            });
+
+            document.querySelectorAll(".stage-view").forEach((view) => {
+                view.classList.add("hidden");
+                view.classList.remove("active-view");
+            });
+
+            const activeView = document.getElementById(`stage${stageNum}-view`);
+            activeView.classList.remove("hidden");
+            activeView.classList.add("active-view");
+
+            const mainAudio = document.getElementById("main-audio");
+            if (stageNum !== 2) {
+                if (mainAudio) mainAudio.pause();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Selección de insignia
+        function selectVipIcon(icon) {
+            selectedVipIconValue = icon;
+            document.querySelectorAll(".vip-icon-btn").forEach((btn) => {
+                btn.classList.remove("border-sunsetOrange", "bg-sunsetOrange/10");
+                if (btn.textContent.trim() === icon) {
+                    btn.classList.add("border-sunsetOrange", "bg-sunsetOrange/10");
+                }
+            });
+        }
+
+        // Generar boleto VIP
+        function generateVipTicket() {
+            const nameInput = document.getElementById("vip-name").value.trim();
+            const q1 = document.getElementById("pre-q1").value.trim();
+            const q2 = document.getElementById("pre-q2").value.trim();
+            const q3 = document.getElementById("pre-q3").value.trim();
+
+            if (!nameInput) {
+                showNotification("Please enter a name for your VIP ticket!", "fa-solid fa-triangle-exclamation text-sunsetRed");
+                return;
+            }
+            if (!q1 || !q2 || !q3) {
+                showNotification("Please complete all brainstorm questions!", "fa-solid fa-circle-question text-sunsetYellow");
+                return;
+            }
+
+            isTicketGenerated = true;
+
+            document.getElementById("ticket-holder").textContent = nameInput.toUpperCase();
+            document.getElementById("ticket-badge-icon").textContent = selectedVipIconValue;
+
+            const container = document.getElementById("ticket-display-container");
+            container.classList.remove("hidden");
+            setTimeout(() => {
+                container.classList.remove("scale-95", "opacity-0");
+                container.classList.add("scale-100", "opacity-100");
+            }, 50);
+
+            playSynthesizedSound('unlock');
+            showNotification("VIP Concert Pass Activated! Proceed to Stage 2.", "fa-solid fa-square-check text-emerald-400");
+        }
+
+        // =====================================
+        // VERIFICADOR DE AUDIO INSTANTÁNEO
+        // =====================================
+        let isAudioFullyResolved = false;
+
+        function verifyAndBuildAudio() {
+            if (isAudioFullyResolved) return;
+
+            const mainAudio = document.getElementById("main-audio");
+            const statusBadge = document.getElementById("audio-status-badge");
+            const feedbackText = document.getElementById("audio-feedback-text");
+            const source = mainAudio.querySelector("source");
+
+            // Función unificada para marcar éxito instantáneamente
+            function useUploadedAudio() {
+                isAudioFullyResolved = true;
+                statusBadge.className = "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider";
+                statusBadge.innerHTML = '<i class="fa-solid fa-check-double mr-1 animate-pulse"></i> Audio Track Loaded';
+                feedbackText.className = "text-emerald-400";
+                feedbackText.innerHTML = '<i class="fa-solid fa-circle-check"></i> Playing index audio.mp3';
+            }
+
+            // Si el reproductor ya tiene listos los metadatos o puede reproducir (gracias a preload="auto")
+            if (mainAudio.readyState >= 1) {
+                useUploadedAudio();
+                return;
+            }
+
+            // Cambiado a loadedmetadata para una respuesta ultra rápida en milisegundos
+            mainAudio.onloadedmetadata = () => {
+                useUploadedAudio();
+            };
+
+            // Listener alternativo por si ya cargó los datos
+            mainAudio.oncanplay = () => {
+                useUploadedAudio();
+            };
+
+            // Error de carga inmediato: Si el archivo no está, da una advertencia amigable sin hacer esperar al usuario
+            source.onerror = () => {
+                isAudioFullyResolved = true;
+                statusBadge.className = "bg-sunsetRed/15 text-sunsetRed border border-sunsetRed/30 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider";
+                statusBadge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Audio Offline';
+                feedbackText.className = "text-sunsetRed";
+                feedbackText.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> File "index audio.mp3" not found. Please review the folder.';
+            };
+        }
+
+        // Inicializar la verificación del audio en segundo plano de manera inmediata al cargar la página
+        // Esto permite que el archivo empiece a procesarse antes de que el usuario haga clic en cualquier botón
+        window.addEventListener('DOMContentLoaded', () => {
+            verifyAndBuildAudio();
+        });
+
+        // Claves de respuestas correctas
+        const QUIZ_ANSWERS = {
+            0: "B",
+            1: "B",
+            2: "C",
+            3: "C",
+            4: "B"
+        };
+
+        // Comprobación de respuestas
+        function checkAnswers() {
+            let answeredCount = 0;
+            let correctCount = 0;
+
+            for (let i = 0; i < 5; i++) {
+                const selectedOption = document.querySelector(`input[name="question-${i}"]:checked`);
+                const card = document.getElementById(`q-card-${i}`);
+                const badge = document.getElementById(`feedback-badge-${i}`);
+
+                if (selectedOption) {
+                    answeredCount++;
+                    const userVal = selectedOption.value;
+                    const correctVal = QUIZ_ANSWERS[i];
+
+                    card.classList.remove("border-emerald-500/40", "border-rose-500/40");
+                    badge.classList.remove("hidden", "bg-emerald-500/15", "text-emerald-400", "bg-rose-500/15", "text-rose-400");
+
+                    if (userVal === correctVal) {
+                        correctCount++;
+                        card.classList.add("border-emerald-500/40");
+                        badge.classList.remove("hidden");
+                        badge.classList.add("bg-emerald-500/15", "text-emerald-400");
+                        badge.innerHTML = '<i class="fa-solid fa-circle-check"></i> Correct Choice';
+                    } else {
+                        card.classList.add("border-rose-500/40");
+                        badge.classList.remove("hidden");
+                        badge.classList.add("bg-rose-500/15", "text-rose-400");
+                        badge.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Correct answer: ${correctVal}`;
+                    }
+                }
+            }
+
+            if (answeredCount < 5) {
+                const alertBox = document.getElementById("check-alert");
+                alertBox.textContent = `You only answered ${answeredCount} of 5 questions. Please answer them all!`;
+                alertBox.classList.remove("hidden");
+                playSynthesizedSound('incorrect');
+                return;
+            }
+
+            document.getElementById("check-alert").classList.add("hidden");
+            score = correctCount * 100;
+            document.getElementById("score-badge").textContent = `${score} / 500`;
+
+            if (correctCount === 5) {
+                playSynthesizedSound('correct');
+                showNotification("Perfect Score! 5/5 Questions Correct!", "fa-solid fa-trophy text-sunsetYellow");
+            } else {
+                playSynthesizedSound('correct');
+                showNotification(`Quiz checked! You scored ${score} points. Unlock Stage 3!`, "fa-solid fa-circle-check text-palmGreen");
+            }
+
+            setTimeout(() => {
+                switchStage(3);
+            }, 1800);
+        }
+
+        // Analizador de gramática en tiempo real
+        const storyInput = document.getElementById("story-input");
+        storyInput.addEventListener("input", () => {
+            const text = storyInput.value.toLowerCase();
+            const words = text.match(/\b\w+\b/g) || [];
+            const detectedVerbs = new Set();
+
+            words.forEach(word => {
+                if (PAST_VERBS_DB.has(word)) {
+                    detectedVerbs.add(word);
+                }
+            });
+
+            finalVerbsDetected = Array.from(detectedVerbs);
+            
+            const countBadge = document.getElementById("detected-count-badge");
+            const wordBadge = document.getElementById("word-count-badge");
+            const tagsContainer = document.getElementById("detected-verbs-list-container");
+            const tagsList = document.getElementById("detected-verbs-tags");
+
+            countBadge.textContent = `${finalVerbsDetected.length} / 7`;
+            wordBadge.textContent = `${words.length} words`;
+
+            if (finalVerbsDetected.length > 0) {
+                tagsContainer.classList.remove("hidden");
+                tagsList.innerHTML = "";
+                finalVerbsDetected.forEach(verb => {
+                    const pill = document.createElement("span");
+                    pill.className = "bg-palmGreen/10 border border-palmGreen/30 text-palmGreen text-xs px-2.5 py-1 rounded-full font-bold uppercase tracking-wider";
+                    pill.innerHTML = `<i class="fa-solid fa-hashtag mr-0.5"></i> ${verb}`;
+                    tagsList.appendChild(pill);
+                });
+            } else {
+                tagsContainer.classList.add("hidden");
+            }
+
+            if (finalVerbsDetected.length >= 7) {
+                countBadge.className = "text-sm font-black text-emerald-400";
+            } else {
+                countBadge.className = "text-sm font-black text-sunsetYellow";
+            }
+        });
+
+        // Completar la historia de Lucas
+        function submitFinalStory() {
+            const text = storyInput.value.trim();
+            if (text.length < 30) {
+                showNotification("Please write a slightly longer ending continuation!", "fa-solid fa-pen-nib text-sunsetRed");
+                return;
+            }
+
+            if (finalVerbsDetected.length < 7) {
+                showNotification(`You used ${finalVerbsDetected.length} past tense verbs. Try to use at least 7!`, "fa-solid fa-circle-exclamation text-sunsetYellow");
+                return;
+            }
+
+            playSynthesizedSound('unlock');
+
+            document.getElementById("final-score-text").textContent = `${score} / 500`;
+            document.getElementById("final-verbs-count").textContent = `${finalVerbsDetected.length} Verbs`;
+
+            triggerElegantCelebration();
+
+            const container = document.getElementById("success-screen");
+            container.classList.remove("hidden");
+            setTimeout(() => {
+                container.classList.remove("scale-95", "opacity-0");
+                container.classList.add("scale-100", "opacity-100");
+            }, 100);
+
+            document.getElementById("finish-story-btn").parentElement.parentElement.classList.add("hidden");
+            showNotification("Your Track is OUT! You completed all listening stages!", "fa-solid fa-music text-sunsetRed");
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        // Partículas celebratorias elegantes
+        function triggerElegantCelebration() {
+            const container = document.getElementById("party-canvas-overlay");
+            container.innerHTML = "";
+            const emojis = ["🌴", "🕶️", "☀️", "👑", "🔥", "❤️", "🎵", "✨"];
+            for (let i = 0; i < 24; i++) {
+                const el = document.createElement("div");
+                el.className = "absolute text-2xl select-none pointer-events-none opacity-80";
+                el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                
+                const left = Math.random() * 90 + 5;
+                const duration = Math.random() * 3 + 2;
+                const size = Math.random() * 20 + 16;
+                const delay = Math.random() * 1.5;
+
+                el.style.left = `${left}%`;
+                el.style.bottom = `-50px`;
+                el.style.fontSize = `${size}px`;
+                el.style.animation = `rise ${duration}s ease-in-out ${delay}s infinite`;
+                container.appendChild(el);
+            }
+
+            if (!document.getElementById("rise-style")) {
+                const style = document.createElement("style");
+                style.id = "rise-style";
+                style.innerHTML = `
+                    @keyframes rise {
+                        0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+                        20% { opacity: 0.8; }
+                        80% { opacity: 0.8; }
+                        100% { transform: translateY(-350px) rotate(360deg); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+
+        // Reiniciar la App
+        function resetApp() {
+            document.getElementById("pre-q1").value = "";
+            document.getElementById("pre-q2").value = "";
+            document.getElementById("pre-q3").value = "";
+            document.getElementById("vip-name").value = "La Baby";
+            document.getElementById("story-input").value = "";
+
+            isTicketGenerated = false;
+            score = 0;
+            finalVerbsDetected = [];
+            document.getElementById("score-badge").textContent = "0 / 500";
+
+            document.getElementById("ticket-display-container").classList.add("hidden");
+            document.getElementById("ticket-display-container").classList.add("scale-95", "opacity-0");
+            document.getElementById("success-screen").classList.add("hidden");
+            document.getElementById("success-screen").classList.add("scale-95", "opacity-0");
+            document.getElementById("finish-story-btn").parentElement.parentElement.classList.remove("hidden");
+
+            for (let i = 0; i < 5; i++) {
+                const card = document.getElementById(`q-card-${i}`);
+                const badge = document.getElementById(`feedback-badge-${i}`);
+                card.className = "quiz-card bg-sunsetCard border border-white/5 hover:border-sunsetOrange/20 rounded-2xl p-6 transition-all duration-300";
+                badge.className = "hidden text-xs font-bold px-3 py-1 rounded-full";
+                
+                const checkedRadio = document.querySelector(`input[name="question-${i}"]:checked`);
+                if (checkedRadio) checkedRadio.checked = false;
+            }
+
+            switchStage(1);
+        }
+
+        // Copiar reporte al portapapeles
+        function sharePass() {
+            const name = document.getElementById("ticket-holder").textContent;
+            const content = `BENITO'S SUNSET ADVENTURE REPORT\n===============================\nStudent Name: ${name}\nListening Quiz Score: ${score}/500\nTarget Verbs Utilized: ${finalVerbsDetected.length}\nVerbs List: ${finalVerbsDetected.join(", ")}\n\nStory Continuation Ending:\n"${storyInput.value}"\n\nCongrats on finishing the Tour!`;
+            
+            const tempElement = document.createElement("textarea");
+            tempElement.value = content;
+            document.body.appendChild(tempElement);
+            tempElement.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempElement);
+
+            showNotification("Full summary copied to clipboard! Share it with the class.", "fa-solid fa-copy text-palmGreen");
+        }
+
+        // EFECTO DE SALPICADURA DE AGUA AL HACER CLICK (Gotitas con física suspendida y lenta de entre 1 y 2 segundos)
+        window.addEventListener('click', (e) => {
+            const particleCount = 8;
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'absolute pointer-events-none rounded-full bg-gradient-to-tr from-blue-400 via-cyan-400 to-emerald-300';
+                
+                // Tamaño aleatorio de las gotitas
+                const size = Math.random() * 5 + 4;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // Centrar la gotita exactamente en el clic (usamos position fixed para ignorar el scroll lateral/vertical)
+                particle.style.left = `${e.clientX - size / 2}px`;
+                particle.style.top = `${e.clientY - size / 2}px`;
+                particle.style.position = 'fixed';
+                particle.style.zIndex = '99999';
+                
+                // Ángulo y rango de dispersión aleatoria
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * 45 + 20;
+                const destinationX = Math.cos(angle) * distance;
+                const destinationY = Math.sin(angle) * distance;
+                
+                document.body.appendChild(particle);
+                
+                // Animación súper fluida nativa (Duración de 1000ms a 2000ms para una salpicadura más elegante)
+                particle.animate([
+                    { transform: 'translate(0, 0) scale(1.2)', opacity: 0.95 },
+                    { transform: `translate(${destinationX}px, ${destinationY}px) scale(0)`, opacity: 0 }
+                ], {
+                    duration: Math.random() * 1000 + 1000, // 1000ms a 2000ms (1 a 2 segundos)
+                    easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)',
+                    fill: 'forwards'
+                }).onfinish = () => {
+                    particle.remove();
+                };
+            }
+        });
+    </script>
+</body>
+</html>
